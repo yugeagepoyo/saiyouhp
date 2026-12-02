@@ -87,7 +87,12 @@ function Item({ benefit, index }: { benefit: FeaturedBenefit; index: number }) {
         )}
       </div>
       <p className="mt-6 text-center text-base font-bold text-[var(--color-ink-900)] md:text-lg">
-        {benefit.label}
+        {/* 項目名に改行指定がある場合は、その位置で行を分ける。 */}
+        {benefit.label.split("\n").map((line) => (
+          <span key={line} className="block">
+            {line}
+          </span>
+        ))}
       </p>
     </motion.div>
   );

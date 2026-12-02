@@ -58,4 +58,12 @@ export const communityActivities: CommunityActivity[] = [
     imageLabel: "地域施設との連携写真",
     imageSrc: "/images/community/facility.jpg",
   },
+  {
+    // 文面は福島区民センターと同じ内容で揃えている。
+    id: "facility-nishi",
+    title: "西区民センター ネーミングライツ取得",
+    description: "地域の施設・団体と連携し、不動産・建設の知見を活かした協力を行っています。",
+    imageLabel: "地域施設との連携写真",
+    imageSrc: "/images/community/facility-nishi.jpg",
+  },
 ];

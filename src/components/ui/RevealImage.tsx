@@ -15,6 +15,12 @@ interface RevealImageProps {
   className?: string;
   /** true の場合、画面内検知を待たずマウント時に即座に現れる。 */
   revealOnMount?: boolean;
+  /**
+   * パララックスで動かすための「のりしろ」として、写真を枠より6%大きく描くかどうか。
+   * false にすると枠ぴったりに収まり、上下左右が一切切り取られない
+   * （人物の頭が切れては困る写真で使う）。
+   */
+  overscan?: boolean;
 }
 
 /** スクロールでマスクの中から写真が現れる表現。将来的に next/image と差し替え可能。 */
@@ -26,6 +32,7 @@ export function RevealImage({
   parallax = false,
   className = "",
   revealOnMount = false,
+  overscan = true,
 }: RevealImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -58,7 +65,7 @@ export function RevealImage({
         animate={reduceMotion || revealOnMount || inView ? "visible" : "hidden"}
         variants={maskRevealVariants}
       >
-        <motion.div style={{ y }} className="absolute inset-[-6%]">
+        <motion.div style={{ y }} className={`absolute ${overscan ? "inset-[-6%]" : "inset-0"}`}>
           <PlaceholderImage alt={alt} label={label} src={src} />
         </motion.div>
       </motion.div>

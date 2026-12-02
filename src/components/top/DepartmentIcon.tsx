@@ -144,6 +144,32 @@ export function DepartmentIcon({
         </svg>
       );
 
+    // 経営戦略部：目標までの道筋を描く。ホバーで赤い経路が引き切られる。
+    case "plotting-course":
+      return (
+        <svg {...SVG_PROPS}>
+          <path d="M5.5 27.5h23" stroke={INK} />
+          <circle cx="7.5" cy="23" r="1.6" stroke={GRAY} />
+          <circle cx="16" cy="17" r="1.6" stroke={GRAY} />
+          <path d="M25 13.5v-8l-5 2 5 2" stroke={INK} />
+          <motion.path
+            d="M7.5 23 16 17l8.5-3.5"
+            stroke={RED}
+            variants={{ rest: { pathLength: 0.55, opacity: 0.9 }, hover: { pathLength: 1, opacity: 1 } }}
+            transition={{ duration: 0.5, ease: EASE_STANDARD }}
+          />
+          <motion.circle
+            cx="25"
+            cy="13.5"
+            r="1.8"
+            stroke={RED}
+            variants={{ rest: { scale: 0.7, opacity: 0 }, hover: { scale: 1, opacity: 1 } }}
+            style={{ transformOrigin: "25px 13.5px" }}
+            transition={{ duration: 0.3, ease: EASE_STANDARD, delay: 0.2 }}
+          />
+        </svg>
+      );
+
     // 社長室：各部門をつなぐ中心。ホバーで外周の点が中心へ寄る。
     case "converging-light":
       return (

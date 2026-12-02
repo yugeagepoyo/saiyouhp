@@ -38,16 +38,7 @@ export function Hero() {
   const text1Opacity = useTransform(() => interpolate(scrollYProgress.get(), [0.02, 0.3], [1, 0]));
   const text1Y = useTransform(() => interpolate(scrollYProgress.get(), [0.02, 0.3], [0, -30]));
 
-  // 2つ目のコピーは下から現れたあと長めに留まり、最後はフェードしながら下へ下がる。
-  const text2Opacity = useTransform(() =>
-    interpolate(scrollYProgress.get(), [0.34, 0.46, 0.7, 0.8], [0, 1, 1, 0]),
-  );
-  const text2Y = useTransform(() =>
-    interpolate(scrollYProgress.get(), [0.34, 0.46, 0.7, 0.8], [40, 0, 0, 60]),
-  );
-
   // 縮小しすぎると画像の下に大きな余白が残るため、控えめな縮小に留める。
-  // 2つ目のコピーが消えきってから縮小が始まるようにする。
   const videoHeight = useTransform(scrollYProgress, [0.82, 1], ["100%", "72%"]);
   const videoInset = useTransform(scrollYProgress, [0.82, 1], ["0%", "4%"]);
   const videoOverlay = useTransform(scrollYProgress, [0.74, 0.94], [0.35, 0.75]);
@@ -105,7 +96,7 @@ export function Hero() {
                 // 左移動は画面外にはみ出さない幅（1440px以上）でのみ適用する。
                 className="font-serif-jp relative -top-[10%] max-w-3xl text-[9vw] leading-[1.15] font-bold tracking-tight min-[1440px]:-left-[10%] md:text-5xl lg:text-6xl"
               >
-                社員の永続的な幸福のために
+                従業員の永続的な幸福のために
                 <br />
                 運営し社会に反映していく
               </motion.h1>
@@ -126,18 +117,6 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {!reduceMotion && (
-            <motion.div
-              style={{ opacity: text2Opacity, y: text2Y }}
-              className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center"
-            >
-              <p className="font-serif-jp text-2xl leading-relaxed font-medium text-[var(--color-paper-050)] md:text-4xl md:leading-relaxed">
-                誇れる仕事を、
-                <br />
-                誇れる仲間と。
-              </p>
-            </motion.div>
-          )}
         </div>
       </div>
     </>

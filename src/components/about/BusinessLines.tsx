@@ -17,6 +17,8 @@ interface BusinessLine {
   no: string;
   title: string;
   text: string;
+  /** 既存の一文に続けて改行して出す、事業の具体的な説明。 */
+  detail: string;
   imageLabel: string;
   /** 共有済みの写真。未着の事業はプレースホルダーのまま。 */
   imageSrc?: string;
@@ -27,6 +29,8 @@ const businessLines: BusinessLine[] = [
     no: "01",
     title: "不動産事業",
     text: "物件の売買・仲介を通じて、お客様に最適な選択肢をご提案します。",
+    detail:
+      "不動産会社や法人、オーナー様を中心に、不動産の売買・仲介・買取再販を通じて、事業や資産活用に応じた最適なご提案を行います。",
     imageLabel: "不動産事業の写真（物件・商談など）",
     imageSrc: "/images/business/real-estate.jpg",
   },
@@ -34,6 +38,8 @@ const businessLines: BusinessLine[] = [
     no: "02",
     title: "建設事業",
     text: "確かな技術と品質管理で、物件の価値をかたちにします。",
+    detail:
+      "法人・不動産事業者からのご依頼を中心に、リフォーム・リノベーション工事を行い、確かな施工力と品質管理で物件価値の向上を支えます。",
     imageLabel: "建設事業の写真（施工現場・建築物など）",
     imageSrc: "/images/business/construction.jpg",
   },
@@ -41,6 +47,8 @@ const businessLines: BusinessLine[] = [
     no: "03",
     title: "解体事業",
     text: "安全第一で解体工事を行い、次の土地活用の可能性を拓きます。",
+    detail:
+      "不動産会社や法人からのご依頼を中心に、建物の解体工事を安全かつ適正に行い、その後の売却・建替え・土地活用へつなげます。",
     imageLabel: "解体事業の写真（重機・解体現場など）",
     imageSrc: "/images/business/demolition.jpg",
   },
@@ -48,6 +56,8 @@ const businessLines: BusinessLine[] = [
     no: "04",
     title: "産業廃棄物収集運搬事業",
     text: "適正な処理・運搬体制で、環境と地域社会に配慮した事業を行います。",
+    detail:
+      "建設・解体工事等で発生する産業廃棄物について、法人・事業者向けに適正な収集運搬を行い、法令を遵守した処理体制で事業活動を支えます。",
     imageLabel: "産業廃棄物収集運搬事業の写真（運搬車両・処理など）",
     imageSrc: "/images/business/industrial-waste.jpg",
   },
@@ -95,6 +105,8 @@ function BusinessBlock({ line, index }: { line: BusinessLine; index: number }) {
           className="jp-pretty mt-8 max-w-md text-sm leading-loose text-[var(--color-ink-700)] md:text-base"
         >
           {line.text}
+          <br />
+          {line.detail}
         </motion.p>
       </div>
 

@@ -22,7 +22,9 @@ export default function PeoplePage() {
       <PageHeader
         eyebrow="People"
         title="人を知る"
-        description="入社のきっかけ、現在の仕事、これからの目標。ノーブデンスで働く社員たちのリアルな声を紹介します。"
+        description={
+          "入社のきっかけや現在の仕事、これからの目標。\nノーブデンスで働く社員たちのリアルな声を紹介します。"
+        }
       />
 
       <section id="message" className="scroll-mt-20 py-20 md:py-28">

@@ -9,6 +9,7 @@ export type DepartmentHoverEffect =
   | "building-lines" // 建設事業部: 線が組み上がる
   | "deconstructing-blocks" // 解体施工部: ブロックが分解→再構成
   | "growing-graph" // 財務戦略部: グラフ線が伸びる
+  | "plotting-course" // 経営戦略部: 道筋が引かれる
   | "converging-light"; // 社長室: 中心に収束する
 
 export interface Department {
@@ -16,11 +17,12 @@ export interface Department {
   name: string;
   /** 募集職種カードなどで小さく添える英字表記 */
   nameEn: string;
+  /** 未共有の部署は空文字。空のときは表示しない（推測で文章を作らない）。 */
   shortDescription: string;
   hoverEffect: DepartmentHoverEffect;
-  /** 部署の役割 */
+  /** 部署の役割。未共有の場合は空文字。 */
   role: string;
-  /** 主な仕事内容 */
+  /** 主な仕事内容。未共有の場合は空配列。 */
   tasks: string[];
   /** 関係する部署のid */
   relatedDepartmentIds: string[];
@@ -76,6 +78,17 @@ export const departments: Department[] = [
     role: "会社全体の数字を管理し、成長のための投資判断や資金計画を支える部署です。",
     tasks: ["予算管理・資金計画・資金調達", "経営数値の分析", "銀行との折衝"],
     relatedDepartmentIds: ["executive", "sales", "admin"],
+  },
+  {
+    // 関係する部署は未共有のため空のままにしている（共有いただき次第追記する）。
+    id: "management-strategy",
+    name: "経営戦略部",
+    nameEn: "Management Strategy",
+    shortDescription: "経営計画と事業戦略を描き、経営判断を支える",
+    hoverEffect: "plotting-course",
+    role: "会社の成長に向けて、経営計画や事業戦略の立案、数値分析、新規施策の検討などを行い、経営判断を支える部署です。",
+    tasks: ["経営計画・事業戦略の立案", "数値分析", "新規施策の検討"],
+    relatedDepartmentIds: [],
   },
   {
     id: "executive",

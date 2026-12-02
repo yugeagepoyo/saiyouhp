@@ -11,6 +11,11 @@ import { SectionDecor, type DecorVariant } from "@/components/ui/SectionDecor";
  * 色は section-blend（globals.css）で上下端を透過させて敷くため、
  * 隣のセクションとの境界に色の切れ目ができない。
  */
+/** 「。」で文に分ける（句点は各文の末尾に残す）。 */
+function splitSentences(text: string) {
+  return text.split("。").filter(Boolean).map((sentence) => `${sentence}。`);
+}
+
 const blockBackgrounds: Record<string, { bg: string; decor: DecorVariant }> = {
   mission: { bg: "section-blend blend-paper-000", decor: "mission" },
   vision: { bg: "section-blend blend-paper-050", decor: "vision" },
@@ -68,7 +73,14 @@ export function MissionVisionValue() {
                 variants={fadeUpVariants}
                 className="jp-balance font-serif-jp mt-8 text-xl leading-relaxed font-bold text-[var(--color-ink-900)] md:text-3xl md:leading-relaxed"
               >
-                {block.statement}
+                {/* 「強さを／生み、」のように文節の途中で切れないよう、読点の位置だけで改行させる。
+                    1行に収まる見出しはそのまま1行で表示される。 */}
+                {block.statement.split("、").map((chunk, i, arr) => (
+                  <span key={i} className="inline-block">
+                    {chunk}
+                    {i < arr.length - 1 ? "、" : ""}
+                  </span>
+                ))}
               </motion.p>
 
               {block.body && (
@@ -76,7 +88,17 @@ export function MissionVisionValue() {
                   variants={fadeUpVariants}
                   className="jp-pretty mx-auto mt-8 max-w-2xl text-sm leading-loose text-[var(--color-ink-700)] md:text-base"
                 >
-                  {block.body}
+                  {/* 2文以上の説明文は1文ずつ行を分け、行長を揃えて「地域社会および／すべての」のような
+                      中途半端な位置での改行を防ぐ。1文だけの説明文は段落側の pretty のままにする。 */}
+                  {(() => {
+                    const sentences = splitSentences(block.body);
+                    if (sentences.length < 2) return block.body;
+                    return sentences.map((sentence, i) => (
+                      <span key={i} className="jp-balance block">
+                        {sentence}
+                      </span>
+                    ));
+                  })()}
                 </motion.p>
               )}
 

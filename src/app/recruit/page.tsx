@@ -10,7 +10,8 @@ export const metadata: Metadata = {
 };
 
 export default function RecruitPage() {
-  const publishedJobs = jobs.filter((job) => job.published);
+  // 公開中の職種に加え、枠だけ用意した職種（listWhenClosed）も一覧に並べる。
+  const publishedJobs = jobs.filter((job) => job.published || job.listWhenClosed);
 
   return (
     <>

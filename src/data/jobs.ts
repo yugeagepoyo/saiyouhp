@@ -96,6 +96,13 @@ export interface Job {
   isSample?: boolean;
   /** 実在する募集職種だが、詳細（給与等）が確定前 */
   isProvisional?: boolean;
+  /**
+   * 募集を公開していなくても、部署の「募集職種」一覧には名前を出す職種。
+   * 一覧から開いた詳細ページは「現在募集はありません」を表示する。
+   */
+  showWhenClosed?: boolean;
+  /** 募集を公開していなくても、募集職種一覧（/recruit）にも枠を出す職種。 */
+  listWhenClosed?: boolean;
 
   // 詳細ページ用
   workDetails?: string;
@@ -216,11 +223,11 @@ export const jobs: Job[] = [
       {
         label: "技能手当",
         items: [
+          "宅地建物取引士：10,000円／月",
           "一級建築士：30,000円／月",
           "二級建築士：20,000円／月",
           "一級建築施工管理技士：15,000円／月",
           "二級建築施工管理技士：7,000円／月",
-          "宅地建物取引士：20,000円／月",
         ],
       },
       { label: "昇給", items: ["年1回（4月）", "優秀な成果を上げた場合は年2回のチャンス有り"] },
@@ -274,7 +281,7 @@ export const jobs: Job[] = [
       "誠実で責任感がある",
     ],
     requiredExperience: "施工管理経験（経験により応相談）",
-    requiredQualifications: "建築施工管理技士（歓迎）",
+    requiredQualifications: "普通自動車運転免許（AT限定可）／建築施工管理技士（歓迎）",
     educationRequirement: "学歴不問",
     requirements: {
       employmentType: "正社員",
@@ -291,6 +298,7 @@ export const jobs: Job[] = [
           "月給制：20日締め月末払い（銀行振込）",
           "想定年収：5,000,000円〜",
           "月給：350,000円",
+          "別途インセンティブ有",
           "固定残業手当40時間相当分：82,100円を上記給与に含む",
           "固定残業時間を超過した場合は別途支給",
         ],
@@ -300,6 +308,7 @@ export const jobs: Job[] = [
       {
         label: "技能手当",
         items: [
+          "宅地建物取引士：10,000円／月",
           "一級建築士：30,000円／月",
           "二級建築士：20,000円／月",
           "一級建築施工管理技士：15,000円／月",
@@ -341,7 +350,6 @@ export const jobs: Job[] = [
           "育児休暇",
           "介護休暇",
           "子の看護休暇",
-          "不妊治療休暇",
         ],
       },
       { label: "保険", items: ["雇用保険", "健康保険", "厚生年金", "労災保険"] },
@@ -390,7 +398,9 @@ export const jobs: Job[] = [
       "不動産売買・買取再販を中心に、解体工事やリフォームの提案、法人営業など幅広い営業活動を担当します。お客様のニーズを把握し、提案から契約・引渡しまで一貫して携わります。",
     salaryRange: "1年目年収：500万円",
     departmentId: "sales",
-    published: true,
+    // 新卒採用は現在募集を行っていないため非公開にしている。
+    // 条件（給与・賞与など）は共有済みのため、再開時は published: true に戻すだけでよい。
+    published: false,
     workDetails:
       "不動産売買・買取再販を中心に、解体工事やリフォームの提案、法人営業など幅広い営業活動を担当します。お客様のニーズを把握し、提案から契約・引渡しまで一貫して携わります。",
     requiredExperience: "不問（新卒採用）",
@@ -457,7 +467,6 @@ export const jobs: Job[] = [
           "育児休暇",
           "介護休暇",
           "子の看護休暇",
-          "不妊治療休暇",
         ],
       },
       { label: "保険", items: ["雇用保険", "健康保険", "厚生年金", "労災保険"] },
@@ -502,11 +511,11 @@ export const jobs: Job[] = [
       {
         label: "技能手当",
         items: [
+          "宅地建物取引士：10,000円／月",
           "一級建築士：30,000円／月",
           "二級建築士：20,000円／月",
           "一級建築施工管理技士：15,000円／月",
           "二級建築施工管理技士：7,000円／月",
-          "宅地建物取引士：20,000円／月",
         ],
       },
       { label: "昇給", items: ["年1回（4月）", "優秀な成果を上げた場合は年2回のチャンス有り"] },
@@ -533,11 +542,108 @@ export const jobs: Job[] = [
           "育児休暇",
           "介護休暇",
           "子の看護休暇",
-          "不妊治療休暇",
         ],
       },
       { label: "保険", items: ["雇用保険", "健康保険", "厚生年金", "労災保険"] },
     ],
+  },
+  // 以下は、部署の「募集職種」には名前を出すが、勤務条件が未共有のため募集は公開しない職種。
+  // 一覧から開くと「現在募集はありません」を表示する（条件を推測して載せない）。
+  // 条件を共有いただき次第、他の職種と同じく conditions を足して published: true にする。
+  {
+    slug: "admin-general-position",
+    title: "総合職",
+    category: "mid-career",
+    jobGroup: "general",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "admin",
+    published: false,
+    showWhenClosed: true,
+  },
+  {
+    // 経理は財務戦略部の職種。
+    slug: "admin-accounting",
+    title: "経理",
+    category: "mid-career",
+    jobGroup: "office",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "finance",
+    published: false,
+    showWhenClosed: true,
+  },
+  {
+    slug: "executive-secretary",
+    title: "社長秘書",
+    category: "mid-career",
+    jobGroup: "office",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "executive",
+    published: false,
+    showWhenClosed: true,
+  },
+  {
+    slug: "admin-hr",
+    title: "人事",
+    category: "mid-career",
+    jobGroup: "office",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "admin",
+    published: false,
+    showWhenClosed: true,
+  },
+  {
+    slug: "admin-general-affairs",
+    title: "総務",
+    category: "mid-career",
+    jobGroup: "office",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "admin",
+    published: false,
+    showWhenClosed: true,
+  },
+  {
+    // 東京支社の営業職。内容が未定のため枠のみ用意し、募集職種一覧にも表示する。
+    slug: "sales-tokyo",
+    title: "営業職（東京支社）",
+    category: "mid-career",
+    jobGroup: "general",
+    employmentType: "",
+    location: "東京支社",
+    summary: "",
+    salaryRange: "",
+    departmentId: "sales",
+    published: false,
+    showWhenClosed: true,
+    listWhenClosed: true,
+  },
+  {
+    // 詳細は後日共有予定。
+    slug: "demolition-work",
+    title: "解体施工",
+    category: "mid-career",
+    jobGroup: "general",
+    employmentType: "",
+    location: "",
+    summary: "",
+    salaryRange: "",
+    departmentId: "demolition",
+    published: false,
+    showWhenClosed: true,
   },
   {
     slug: "sample-new-grad-general",

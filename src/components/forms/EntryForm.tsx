@@ -1,6 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { EASE_STANDARD } from "@/lib/motion";
 import { submitEntryForm } from "@/app/entry/actions";
 import { initialActionState } from "@/lib/formErrors";
 import { ConsentBox, ENTRY_PRIVACY_TEXT } from "./ConsentBox";
@@ -10,6 +12,7 @@ import {
   genderOptions,
   contactTimeOptions,
   experienceOptions,
+  workLocationOptions,
   CONTACT_TIME_ANYTIME_VALUE,
 } from "@/data/entryFormOptions";
 import type { Job } from "@/data/jobs";
@@ -31,7 +34,13 @@ export function EntryForm({ jobs, initialJobSlug }: { jobs: Job[]; initialJobSlu
   const [consent, setConsent] = useState(false);
   const [contactTime, setContactTime] = useState<string[]>([]);
   const [kanaErrors, setKanaErrors] = useState<Partial<Record<KanaField, string>>>({});
+  // 書類の添付欄は初期状態では閉じておく（応募のハードルを下げるため）。
+  const [filesOpen, setFilesOpen] = useState(false);
+  const reduceMotion = useReducedMotion() ?? false;
   const [state, formAction, isPending] = useActionState(submitEntryForm, initialActionState);
+  // 添付エラーが返ってきたときは、閉じたままだとエラー文が見えないため必ず開く。
+  const showFiles =
+    filesOpen || Boolean(state.errors?.resumeFile) || Boolean(state.errors?.careerFile);
 
   /**
    * 入力確定時（blur・IMEの変換確定時）に判定する。
@@ -115,6 +124,23 @@ export function EntryForm({ jobs, initialJobSlug }: { jobs: Job[]; initialJobSlu
           ))}
         </div>
         <FieldError messages={state.errors?.experience} />
+      </div>
+
+      <div>
+        <label htmlFor="workLocation" className={labelClass}>
+          希望勤務地{requiredMark}
+        </label>
+        <select id="workLocation" name="workLocation" required defaultValue="" className={inputClass}>
+          <option value="" disabled>
+            選択してください
+          </option>
+          {workLocationOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <FieldError messages={state.errors?.workLocation} />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -241,37 +267,85 @@ export function EntryForm({ jobs, initialJobSlug }: { jobs: Job[]; initialJobSlu
         </div>
       </div>
 
-      <div className="space-y-4">
-        <p className={labelClass}>履歴書・職務経歴書（任意／PDFのみ）</p>
-        <div>
-          <label htmlFor="resumeFile" className={labelClass}>
-            履歴書の添付
-          </label>
-          <input
-            id="resumeFile"
-            name="resumeFile"
-            type="file"
-            accept={ACCEPTED_FILE_TYPES}
-            className={inputClass}
-          />
-          <p className="mt-1 text-xs text-[var(--color-ink-500)]">PDFのみ、10MBまで</p>
-          <FieldError messages={state.errors?.resumeFile} />
-        </div>
+      {/* 応募のハードルを下げるため、添付欄は初期状態では閉じておく。
+          添付は任意で、閉じたままでも送信できる（必須にはしない）。 */}
+      <div>
+        <p className="text-sm font-medium text-[var(--color-ink-900)]">
+          履歴書・職務経歴書はお持ちですか？
+        </p>
+        <p className="jp-pretty mt-2 text-sm leading-relaxed text-[var(--color-ink-700)]">
+          まずはエントリーだけでも大丈夫です。
+          <br />
+          履歴書・職務経歴書をお持ちの場合は、添付いただくと選考がスムーズに進みます。
+        </p>
 
-        <div>
-          <label htmlFor="careerFile" className={labelClass}>
-            職務経歴書の添付
-          </label>
-          <input
-            id="careerFile"
-            name="careerFile"
-            type="file"
-            accept={ACCEPTED_FILE_TYPES}
-            className={inputClass}
-          />
-          <p className="mt-1 text-xs text-[var(--color-ink-500)]">PDFのみ、10MBまで</p>
-          <FieldError messages={state.errors?.careerFile} />
-        </div>
+        <button
+          type="button"
+          onClick={() => setFilesOpen((open) => !open)}
+          aria-expanded={showFiles}
+          aria-controls="entry-files"
+          className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-sm border border-[var(--color-paper-200)] px-5 py-3 text-sm font-medium text-[var(--color-ink-900)] transition-colors hover:border-[var(--color-accent-600)] hover:text-[var(--color-accent-600)]"
+        >
+          書類を添付する
+          {/* 展開後は＋を45度回して×に見せる。 */}
+          <motion.span
+            aria-hidden
+            className="text-lg leading-none"
+            animate={{ rotate: showFiles ? 45 : 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.3, ease: EASE_STANDARD }}
+          >
+            ＋
+          </motion.span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {showFiles && (
+            <motion.div
+              id="entry-files"
+              key="entry-files"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{
+                height: { duration: reduceMotion ? 0 : 0.35, ease: EASE_STANDARD },
+                opacity: { duration: reduceMotion ? 0 : 0.25, delay: reduceMotion ? 0 : 0.12 },
+              }}
+              className="overflow-hidden"
+            >
+              <div className="mt-5 space-y-4">
+                <div>
+                  <label htmlFor="resumeFile" className={labelClass}>
+                    履歴書の添付（任意）
+                  </label>
+                  <input
+                    id="resumeFile"
+                    name="resumeFile"
+                    type="file"
+                    accept={ACCEPTED_FILE_TYPES}
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-[var(--color-ink-500)]">PDFのみ、10MBまで</p>
+                  <FieldError messages={state.errors?.resumeFile} />
+                </div>
+
+                <div>
+                  <label htmlFor="careerFile" className={labelClass}>
+                    職務経歴書の添付（任意）
+                  </label>
+                  <input
+                    id="careerFile"
+                    name="careerFile"
+                    type="file"
+                    accept={ACCEPTED_FILE_TYPES}
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-xs text-[var(--color-ink-500)]">PDFのみ、10MBまで</p>
+                  <FieldError messages={state.errors?.careerFile} />
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <div>

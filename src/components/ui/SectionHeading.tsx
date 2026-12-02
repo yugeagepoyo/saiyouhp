@@ -53,7 +53,8 @@ export function SectionHeading({
       </Tag>
       {description && (
         <p
-          className={`jp-pretty mt-5 max-w-2xl text-sm leading-loose text-[var(--color-ink-700)] md:text-base ${
+          // 改行を含む説明文は、その位置で改行して表示する（PageHeaderと同じ扱い）。
+          className={`jp-pretty mt-5 max-w-2xl text-sm leading-loose whitespace-pre-line text-[var(--color-ink-700)] md:text-base ${
             centered ? "mx-auto" : ""
           }`}
         >

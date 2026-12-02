@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { RevealImage } from "@/components/ui/RevealImage";
 import { EASE_STANDARD } from "@/lib/motion";
@@ -24,7 +24,10 @@ export interface InterviewProfile {
   isSample?: boolean;
 }
 
-/** 空行で区切られた原文を、そのままの文章で段落に分けて表示する。 */
+/**
+ * 空行で区切られた原文を、そのままの文章で段落に分けて表示する。
+ * 段落の中の1行改行は、原文で意図された位置どおりにそこで行を変える。
+ */
 function Paragraphs({ text }: { text: string }) {
   return (
     <>
@@ -37,7 +40,12 @@ function Paragraphs({ text }: { text: string }) {
             key={paragraph}
             className="jp-pretty mt-5 text-center text-sm leading-[2.05] text-[var(--color-ink-700)] first:mt-0 md:text-base"
           >
-            {paragraph}
+            {paragraph.split("\n").map((line, i, lines) => (
+              <Fragment key={i}>
+                {line.trim()}
+                {i < lines.length - 1 && <br />}
+              </Fragment>
+            ))}
           </p>
         ))}
     </>

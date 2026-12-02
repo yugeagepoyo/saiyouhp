@@ -27,3 +27,8 @@ export const experienceOptions: SelectOption[] = [
   { value: "experienced", label: "経験あり" },
   { value: "inexperienced", label: "未経験" },
 ];
+
+export const workLocationOptions: SelectOption[] = [
+  { value: "osaka", label: "大阪本社" },
+  { value: "tokyo", label: "東京支社" },
+];

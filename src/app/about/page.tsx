@@ -87,7 +87,7 @@ export default function AboutPage() {
           <SectionHeading
             eyebrow="Departments"
             title="部署構成"
-            description="6つの部署が連携して仕事を進めています。部署をクリックすると詳細を確認できます。"
+            description="7つの部署が連携して仕事を進めています。部署をクリックすると詳細を確認できます。"
           />
           <div className="mt-12">
             <WorkDiagram />

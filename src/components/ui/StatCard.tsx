@@ -84,25 +84,52 @@ function BarValue({ percent, active }: { percent: number; active: boolean }) {
 }
 
 /**
- * 「売上成長」カードの背景グラフィック。右肩上がりの3本を下から順に伸ばす。
- * 数字・イラストの背面に大きく敷くが、薄い赤＋半透明で可読性は妨げない。
+ * 年ごとの推移を棒グラフで並べる。
+ * 最新年だけ赤で塗り、直前の年と比べてどれだけ増えたかが一目で分かるようにする。
  */
-function GrowthBars({ active }: { active: boolean }) {
+function SeriesBars({
+  series,
+  unit,
+  active,
+}: {
+  series: NonNullable<CompanyStat["series"]>;
+  unit?: string;
+  active: boolean;
+}) {
+  const max = Math.max(...series.map((s) => s.value));
+
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-6 bottom-0 flex h-[82%] items-end justify-center gap-4 opacity-60 md:gap-6"
-    >
-      {[0.4, 0.66, 1].map((h, i) => (
-        <motion.span
-          key={i}
-          className="w-16 origin-bottom rounded-t-md bg-[var(--color-accent-500)] md:w-24"
-          style={{ height: `${h * 100}%` }}
-          initial={{ scaleY: 0 }}
-          animate={active ? { scaleY: 1 } : undefined}
-          transition={{ duration: 0.6, ease: EASE_STANDARD, delay: 0.2 + i * 0.22 }}
-        />
-      ))}
+    <div className="mt-8 flex items-end justify-center gap-5 md:gap-8">
+      {series.map((item, i) => {
+        const isLatest = i === series.length - 1;
+        return (
+          <div key={item.label} className="flex w-16 flex-col items-center md:w-20">
+            <p
+              className={`font-display leading-none font-semibold ${
+                isLatest
+                  ? "text-2xl text-[var(--color-accent-600)] md:text-3xl"
+                  : "text-base text-[var(--color-ink-700)] md:text-lg"
+              }`}
+            >
+              {item.value}
+              <span className="ml-0.5 text-xs font-normal">{unit}</span>
+            </p>
+            {/* 伸びが分かるよう、最大値を基準に高さをそろえる。 */}
+            <div className="mt-2 flex h-28 w-full items-end md:h-32">
+              <motion.span
+                className={`w-full origin-bottom rounded-t-md ${
+                  isLatest ? "bg-[var(--color-accent-600)]" : "bg-[var(--color-paper-200)]"
+                }`}
+                style={{ height: `${(item.value / max) * 100}%` }}
+                initial={{ scaleY: 0 }}
+                animate={active ? { scaleY: 1 } : undefined}
+                transition={{ duration: 0.6, ease: EASE_STANDARD, delay: 0.2 + i * 0.22 }}
+              />
+            </div>
+            <p className="mt-2 text-xs text-[var(--color-ink-500)]">{item.label}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -119,8 +146,6 @@ export function StatCard({ stat }: { stat: CompanyStat }) {
       ref={ref}
       className="relative overflow-hidden rounded-2xl border border-[var(--color-paper-200)] bg-[var(--color-paper-050)] px-6 py-7"
     >
-      {stat.id === "revenue-growth" && <GrowthBars active={inView} />}
-
       {isPlaceholder && (
         <span className="absolute top-3 right-3 z-10 rounded-full bg-[var(--color-ink-900)] px-2 py-0.5 text-[10px] tracking-wide text-[var(--color-paper-050)]">
           仮
@@ -198,6 +223,8 @@ export function StatCard({ stat }: { stat: CompanyStat }) {
           )}
         </div>
       </div>
+
+      {stat.series && <SeriesBars series={stat.series} unit={stat.unit} active={inView} />}
 
       {stat.note && (
         <p className="relative mt-4 text-center text-xs text-[var(--color-ink-500)]">{stat.note}</p>

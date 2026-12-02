@@ -9,7 +9,8 @@ const PICKUP_COUNT = 4;
 
 /** RECRUIT：募集情報・採用メッセージ・ENTRY導線。文字情報だけで構成する。 */
 export function RecruitingInformation() {
-  const pickups = jobs.filter((job) => job.published).slice(0, PICKUP_COUNT);
+  // 公開中の職種に加え、枠だけ用意した職種（listWhenClosed）も並べる。
+  const pickups = jobs.filter((job) => job.published || job.listWhenClosed).slice(0, PICKUP_COUNT);
 
   return (
     <section className="section-blend blend-paper-000 relative overflow-hidden py-24 md:py-40">
@@ -36,8 +37,9 @@ export function RecruitingInformation() {
                 <span className="mt-1 block text-sm font-medium text-[var(--color-ink-900)] group-hover:text-[var(--color-accent-600)]">
                   {job.title}
                 </span>
+                {/* 雇用形態・勤務地は、登録がある項目だけを並べる。 */}
                 <span className="mt-0.5 block text-xs text-[var(--color-ink-500)]">
-                  {job.employmentType} ／ {job.location}
+                  {[job.employmentType, job.location].filter(Boolean).join(" ／ ")}
                 </span>
               </span>
               {(job.isSample || job.isProvisional) && (

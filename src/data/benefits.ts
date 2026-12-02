@@ -34,13 +34,17 @@ export const featuredBenefits: FeaturedBenefit[] = [
     images: [{ src: "/images/benefits/sweets.jpg", objectPosition: "center 70%" }],
   },
   {
-    id: "fitness",
-    label: "リフレッシュ・フィットネス設備",
-    imageLabel: "リフレッシュ・フィットネス設備の写真",
-    images: [
-      { src: "/images/benefits/fitness-1.jpg" },
-      { src: "/images/benefits/fitness-2.jpg", objectPosition: "center 40%" },
-    ],
+    // 切り替え表示はやめ、設備ごとに固定1枚で紹介する。
+    id: "putter-mat",
+    label: "室内パターマット",
+    imageLabel: "室内パターマットの写真",
+    images: [{ src: "/images/benefits/putter-mat.jpg" }],
+  },
+  {
+    id: "table-tennis",
+    label: "卓球台",
+    imageLabel: "卓球台の写真",
+    images: [{ src: "/images/benefits/table-tennis.jpg" }],
   },
   {
     id: "booth",
@@ -58,6 +62,13 @@ export const featuredBenefits: FeaturedBenefit[] = [
     imageLabel: "女性専用休憩室の写真",
     // 縦に長い写真。ソファと窓が収まるよう下寄りで切り抜く。
     images: [{ src: "/images/benefits/ladies.jpg", objectPosition: "center 65%" }],
+  },
+  {
+    // 項目名が長いため、改行位置を指定して2行で表示する。
+    id: "fitness-equipment",
+    label: "フィットネス設備\n（可変式ダンベル・トレーニングベンチ）",
+    imageLabel: "フィットネス設備の写真",
+    images: [{ src: "/images/benefits/fitness-equipment.jpg" }],
   },
 ];
 
@@ -90,6 +101,7 @@ export const treatmentBenefits: BenefitListItem[] = [
     label: "営業交通費支給",
     detail: "公共交通機関：全額支給\n車両使用：ETCカード、レンタカーカード、ガソリンカード支給",
   },
+  { label: "家賃補助", detail: "※規定あり" },
   { label: "法人クレジットカード支給" },
   { label: "接待交際費経費制度" },
   { label: "社外研修・セミナー参加費補助" },

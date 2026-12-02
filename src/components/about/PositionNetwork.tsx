@@ -45,8 +45,8 @@ const partners: Partner[] = [
     icon: "house",
     side: "left",
     row: 0,
-    outbound: "廃材回収",
-    inbound: "廃材回収依頼",
+    outbound: "内装解体",
+    inbound: "内装解体依頼",
   },
   {
     id: "realestate-b",
@@ -86,7 +86,7 @@ const partners: Partner[] = [
   },
   {
     id: "demolition-a",
-    name: "解体担当者",
+    name: "友人A",
     icon: "demolition",
     side: "right",
     row: 2,
@@ -99,6 +99,12 @@ const partners: Partner[] = [
 
 const VB_W = 1400;
 const VB_H = 700;
+/**
+ * 左右の余白。項目名を大きくしたぶん、端のノードの名前がはみ出して切れないよう、
+ * 座標はそのままに描画領域だけを左右へ広げる。
+ */
+const PAD_X = 70;
+const VIEW_W = VB_W + PAD_X * 2;
 /** 中央プレート（CenterPlate はローカル座標 0-360 で描く） */
 const PLATE = { x: 520, y: 170, size: 360 };
 const ROW_Y = [130, 350, 570] as const;
@@ -326,9 +332,9 @@ export function PositionNetwork() {
       <div className="hidden md:block">
         {/* 取引内容の文字はSVG外（HTML）に重ねる。SVG内の文字は画面幅に比例して
             縮んでしまい、小さめのデスクトップで読めなくなるため。 */}
-        <div className="relative w-full" style={{ aspectRatio: `${VB_W} / ${VB_H}` }}>
+        <div className="relative w-full" style={{ aspectRatio: `${VIEW_W} / ${VB_H}` }}>
         <svg
-          viewBox={`0 0 ${VB_W} ${VB_H}`}
+          viewBox={`${-PAD_X} 0 ${VIEW_W} ${VB_H}`}
           className="absolute inset-0 h-full w-full"
           role="img"
           aria-label="NORBDENCEと取引先の相関図"
@@ -486,7 +492,8 @@ export function PositionNetwork() {
                   >
                     <PartnerIcon name={p.icon} />
                   </g>
-                  <text x={nx} y={ny + 29} textAnchor="middle" fontSize="26" fontWeight="500" fill={INK}>
+                  {/* 項目名は図の中で読み取りやすいよう大きめ（従来26→39＝150%）。 */}
+                  <text x={nx} y={ny + 33} textAnchor="middle" fontSize="39" fontWeight="500" fill={INK}>
                     {p.name}
                   </text>
                 </motion.g>
@@ -516,7 +523,7 @@ export function PositionNetwork() {
                     <div
                       className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap ${align}`}
                       style={{
-                        left: `${(anchors.out.x / VB_W) * 100}%`,
+                        left: `${((anchors.out.x + PAD_X) / VIEW_W) * 100}%`,
                         top: `${(anchors.out.y / VB_H) * 100}%`,
                       }}
                     >
@@ -531,7 +538,7 @@ export function PositionNetwork() {
                     <div
                       className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap ${align}`}
                       style={{
-                        left: `${(anchors.inb.x / VB_W) * 100}%`,
+                        left: `${((anchors.inb.x + PAD_X) / VIEW_W) * 100}%`,
                         top: `${(anchors.inb.y / VB_H) * 100}%`,
                       }}
                     >
@@ -580,7 +587,10 @@ export function PositionNetwork() {
                 >
                   <PartnerIcon name={p.icon} />
                 </svg>
-                <p className="mt-2 text-xs font-medium text-[var(--color-ink-900)]">{p.name}</p>
+                {/* 項目名は従来 text-xs(12px) → 18px（150%）。 */}
+                <p className="mt-2 text-[1.125rem] leading-tight font-medium text-[var(--color-ink-900)]">
+                  {p.name}
+                </p>
 
                 <AnimatePresence initial={false}>
                   {isActive && (
@@ -594,7 +604,9 @@ export function PositionNetwork() {
                       <div className="mt-3 space-y-2 border-t border-[var(--color-paper-200)] pt-3 text-left">
                         <div>
                           <p className="text-[10px] text-[var(--color-accent-600)] opacity-75">NORBDENCE →</p>
-                          <p className="text-xs font-medium text-[var(--color-accent-600)]">{p.outbound}</p>
+                          <p className="text-xs font-medium text-[var(--color-accent-600)]">
+                            {p.outbound}
+                          </p>
                         </div>
                         <div>
                           <p className="text-[10px] text-[var(--color-ink-500)]">{`${p.name} →`}</p>

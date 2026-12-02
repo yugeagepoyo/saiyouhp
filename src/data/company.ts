@@ -25,6 +25,11 @@ export interface CompanyStat {
   placeholderText?: string;
   note?: string;
   /**
+   * 年ごとの推移（直近数年の比較）。
+   * 設定すると、最新値を大きく出したうえで棒グラフとして並べ、伸びが一目で分かるようにする。
+   */
+  series?: { label: string; value: number }[];
+  /**
    * 項目イラスト（public/images/numbers/illust/ 配下）。
    * 元画像には項目名の文字が入っているため、イラスト部分だけを切り出した illust/ を参照する
    * （項目名はカード上部にテキストとして別途表示する）。
@@ -85,14 +90,19 @@ export const companyStats: CompanyStat[] = [
     note: "※有給休暇計画付与3日含む",
   },
   {
-    id: "revenue-growth",
-    label: "売上成長",
+    // 直近3年の人数を並べ、最新（2026年）の多さが際立つようにする。
+    id: "employee-growth",
+    label: "従業員数の増加",
     status: "confirmed",
     display: "counter",
-    value: 35,
-    unit: "倍",
-    note: "5年間で売上1億円→35億円に成長",
-    icon: "/images/numbers/illust/sales-growth.png",
+    value: 44,
+    unit: "人",
+    series: [
+      { label: "2024年", value: 21 },
+      { label: "2025年", value: 27 },
+      { label: "2026年", value: 44 },
+    ],
+    note: "各年12月時点",
   },
 ];
 
@@ -105,7 +115,7 @@ export const companyOverview = {
   },
   management: {
     title: "経営理念",
-    catchphrase: "社員の永続的な幸福のために運営し社会に反映していく",
+    catchphrase: "従業員の永続的な幸福のために運営し社会に反映していく",
     body: "働く一人ひとりが心身共に満たされ、やりがいと成長を実感できる環境を整えることこそが、企業の持続的発展の原動力であると考えています。そして、その幸福に満ちた従業員一人ひとりが、お客様に対してより高い価値と誠実なサービスを提供し、さらには地域社会へとその価値を広げていくことで、幸福の好循環が生まれていくと信じています。当社は、この「幸福の連鎖」を大切にしながら、企業活動を通じて関わるすべての人々に良い影響を与え、社会全体へと幸福を拡散していける存在となることを目指し、これからも努力を重ねてまいります。",
   },
   /** 会社概要の基本情報。資本金のみ未確認のため、確定次第入力する。 */

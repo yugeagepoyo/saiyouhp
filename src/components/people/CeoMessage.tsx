@@ -20,27 +20,29 @@ export function CeoMessage({ ceo }: { ceo: CeoLeader }) {
 
   return (
     <div ref={ref} className="mx-auto w-full lg:w-[92%]">
-      {/* 写真の上下端とテキスト一式の上下位置が揃うよう、PCでは両カラムを伸縮させる。 */}
-      <div className="grid items-stretch gap-10 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] md:gap-12 lg:gap-16">
+      {/* 写真は縦横比を固定するため、カラムを引き伸ばさず上端で揃える。 */}
+      <div className="grid items-start gap-10 md:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] md:gap-12 lg:gap-16">
         <motion.div
           initial={{ opacity: 0 }}
           animate={shown ? { opacity: 1 } : undefined}
           transition={{ duration: reduceMotion ? 0 : 0.6, ease: EASE_STANDARD }}
-          className="md:h-full"
         >
-          <div className="relative md:h-full">
+          <div className="relative">
             {/* 事業内容セクションと同じ赤い角のアクセント。囲みは作らず、品よく主役を示す。 */}
             <span
               aria-hidden
               className="absolute -top-4 -left-4 h-14 w-14 border-t border-l border-[var(--color-accent-600)] md:-top-6 md:-left-6 md:h-24 md:w-24"
             />
+            {/* 写真の縦横比は元画像（383×450）に合わせて固定し、パララックスと
+                のりしろも無効にする。こうすると画面幅やテキストの量が変わっても
+                切り取られる範囲が変化せず、頭が切れることがない。 */}
             <RevealImage
               alt={`${ceo.role} ${ceo.name}`}
               label={ceo.photoLabel}
               src={ceo.photoSrc}
-              aspectClassName="aspect-[4/5] md:aspect-auto md:h-full md:min-h-[30rem]"
+              aspectClassName="aspect-[383/450]"
               className="photo-mono"
-              parallax
+              overscan={false}
             />
           </div>
         </motion.div>

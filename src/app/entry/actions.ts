@@ -6,7 +6,12 @@ import { sendEmail, fileToAttachment } from "@/lib/email";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { zodErrorToFieldErrors, type ActionState } from "@/lib/formErrors";
 import { getJobBySlug } from "@/data/jobs";
-import { genderOptions, contactTimeOptions, experienceOptions } from "@/data/entryFormOptions";
+import {
+  genderOptions,
+  contactTimeOptions,
+  experienceOptions,
+  workLocationOptions,
+} from "@/data/entryFormOptions";
 
 // 採用担当の受信先。環境変数が未設定でも届くよう既定値を持たせる。
 const RECRUIT_EMAIL = process.env.RECRUIT_NOTIFICATION_EMAIL || "jinji@norbdence.com";
@@ -21,11 +26,13 @@ const KANA_MESSAGE = "全角カタカナで入力してください";
 
 const genderValues = genderOptions.map((o) => o.value) as [string, ...string[]];
 const experienceValues = experienceOptions.map((o) => o.value) as [string, ...string[]];
+const workLocationValues = workLocationOptions.map((o) => o.value) as [string, ...string[]];
 
 const entrySchema = z
   .object({
     job: z.string().trim().min(1, "希望職種を選択してください"),
     experience: z.enum(experienceValues, { message: "経験有無を選択してください" }),
+    workLocation: z.enum(workLocationValues, { message: "希望勤務地を選択してください" }),
     lastName: z.string().trim().min(1, "姓を入力してください"),
     firstName: z.string().trim().min(1, "名を入力してください"),
     lastNameKana: z
@@ -78,6 +85,7 @@ export async function submitEntryForm(_prevState: ActionState, formData: FormDat
   const parsed = entrySchema.safeParse({
     job: formData.get("job"),
     experience: formData.get("experience"),
+    workLocation: formData.get("workLocation"),
     lastName: formData.get("lastName"),
     firstName: formData.get("firstName"),
     lastNameKana: formData.get("lastNameKana"),
@@ -110,6 +118,7 @@ export async function submitEntryForm(_prevState: ActionState, formData: FormDat
   const {
     job,
     experience,
+    workLocation,
     lastName,
     firstName,
     lastNameKana,
@@ -124,6 +133,8 @@ export async function submitEntryForm(_prevState: ActionState, formData: FormDat
   const jobInfo = job === "undecided" ? null : getJobBySlug(job);
   const jobLabel = jobInfo ? jobInfo.title : "まだ決まっていない";
   const experienceLabel = experienceOptions.find((o) => o.value === experience)?.label ?? experience;
+  const workLocationLabel =
+    workLocationOptions.find((o) => o.value === workLocation)?.label ?? workLocation;
   const genderLabel = genderOptions.find((o) => o.value === gender)?.label ?? gender;
   const contactTimeLabel =
     contactTime.length > 0
@@ -146,6 +157,7 @@ export async function submitEntryForm(_prevState: ActionState, formData: FormDat
         "",
         `希望職種: ${jobLabel}`,
         `経験有無: ${experienceLabel}`,
+        `希望勤務地: ${workLocationLabel}`,
         `氏名: ${lastName} ${firstName}（${lastNameKana} ${firstNameKana}）`,
         `生年月日: ${birthDate}`,
         `性別: ${genderLabel}`,

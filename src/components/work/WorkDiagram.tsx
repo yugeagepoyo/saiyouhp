@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { departments, getDepartmentById, type Department } from "@/data/departments";
+import { getDepartmentById, type Department } from "@/data/departments";
 import { jobs } from "@/data/jobs";
 import { DepartmentIcon } from "@/components/top/DepartmentIcon";
 import { fadeUpVariants, staggerContainer, EASE_STANDARD } from "@/lib/motion";
@@ -12,6 +12,16 @@ interface WorkDiagramProps {
   /** 部署idごとのアンカーid。指定された部署はパネルを開かず、該当セクションへスムーズスクロールする。 */
   jumpAnchors?: Record<string, string>;
 }
+
+/**
+ * 部署カードの並び（上段から順に）。
+ * 経営の中枢 → 全体を支える部門 → 現場の3部署、という流れで積む。
+ */
+const DEPARTMENT_ROWS: string[][] = [
+  ["executive", "management-strategy"],
+  ["admin", "finance"],
+  ["sales", "construction", "demolition"],
+];
 
 interface OriginPoint {
   xPercent: number;
@@ -49,15 +59,35 @@ export function WorkDiagram({ jumpAnchors }: WorkDiagramProps = {}) {
         viewport={{ once: true, amount: 0.2 }}
         variants={staggerContainer(0.08)}
       >
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          {departments.map((dept) => (
-            <motion.div key={dept.id} variants={fadeUpVariants}>
-              <DepartmentCard
-                department={dept}
-                isDimmed={activeId !== null && activeId !== dept.id}
-                onSelect={(el) => handleSelect(dept.id, el)}
-              />
-            </motion.div>
+        {/* 上段：社長室・経営戦略部（2枠で横幅いっぱい）→ 中段：管理部・財務戦略部（同幅）
+            → 下段：残りの3部署、の順に積む。スマートフォンでは幅が足りないため、
+            下段も2枠幅のまま折り返して中央に寄せる。 */}
+        <div className="space-y-3 md:space-y-4">
+          {DEPARTMENT_ROWS.map((row, rowIndex) => (
+            <div key={rowIndex} className="flex flex-wrap justify-center gap-3 md:gap-4">
+              {row.map((id) => {
+                const dept = getDepartmentById(id);
+                if (!dept) return null;
+                return (
+                  <motion.div
+                    key={dept.id}
+                    variants={fadeUpVariants}
+                    // gap は md で 0.75rem → 1rem に変わるため、basis の差し引きも合わせる。
+                    className={
+                      row.length === 3
+                        ? "basis-[calc(50%-0.375rem)] md:basis-[calc(33.333%-0.667rem)]"
+                        : "basis-[calc(50%-0.375rem)] md:basis-[calc(50%-0.5rem)]"
+                    }
+                  >
+                    <DepartmentCard
+                      department={dept}
+                      isDimmed={activeId !== null && activeId !== dept.id}
+                      onSelect={(el) => handleSelect(dept.id, el)}
+                    />
+                  </motion.div>
+                );
+              })}
+            </div>
           ))}
         </div>
       </motion.div>
@@ -97,7 +127,12 @@ function DepartmentCard({
         <p className="text-2xl leading-tight font-bold text-[var(--color-ink-900)] md:text-[2rem]">
           {department.name}
         </p>
-        <p className="mt-3 text-xs leading-relaxed text-[var(--color-ink-500)]">{department.shortDescription}</p>
+        {/* 説明が未共有の部署は、推測で文章を作らず行ごと出さない。 */}
+        {department.shortDescription && (
+          <p className="mt-3 text-xs leading-relaxed text-[var(--color-ink-500)]">
+            {department.shortDescription}
+          </p>
+        )}
       </div>
       <span className="text-xs font-medium text-[var(--color-accent-600)]">詳しく見る →</span>
     </motion.button>
@@ -113,7 +148,10 @@ function DepartmentPanel({
   origin: OriginPoint | null;
   onClose: () => void;
 }) {
-  const relatedJobs = jobs.filter((j) => j.published && j.departmentId === department.id);
+  // 募集を公開している職種に加え、名前だけ出す職種（showWhenClosed）も並べる。
+  const relatedJobs = jobs.filter(
+    (j) => (j.published || j.showWhenClosed) && j.departmentId === department.id,
+  );
   const transformOrigin = origin ? `${origin.xPercent}% ${origin.yPercent}%` : "50% 50%";
 
   return (
@@ -162,24 +200,30 @@ function DepartmentPanel({
 
             <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2">
               <div>
-                <div>
-                  <p className="mb-2 text-xs font-medium text-[var(--color-ink-500)]">部署の役割</p>
-                  <p className="text-sm leading-relaxed text-[var(--color-ink-700)]">{department.role}</p>
-                </div>
+                {/* 未共有の項目は見出しごと出さず、推測で文章を作らない。 */}
+                {department.role && (
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-[var(--color-ink-500)]">部署の役割</p>
+                    <p className="text-sm leading-relaxed text-[var(--color-ink-700)]">{department.role}</p>
+                  </div>
+                )}
 
-                <div className="mt-6">
-                  <p className="mb-2 text-xs font-medium text-[var(--color-ink-500)]">主な仕事内容</p>
-                  <ul className="space-y-2">
-                    {department.tasks.map((task) => (
-                      <li key={task} className="flex gap-2 text-sm leading-relaxed text-[var(--color-ink-700)]">
-                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent-500)]" />
-                        {task}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {department.tasks.length > 0 && (
+                  <div className="mt-6 first:mt-0">
+                    <p className="mb-2 text-xs font-medium text-[var(--color-ink-500)]">主な仕事内容</p>
+                    <ul className="space-y-2">
+                      {department.tasks.map((task) => (
+                        <li key={task} className="flex gap-2 text-sm leading-relaxed text-[var(--color-ink-700)]">
+                          <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent-500)]" />
+                          {task}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
-                <div className="mt-6">
+                {department.relatedDepartmentIds.length > 0 && (
+                <div className="mt-6 first:mt-0">
                   <p className="mb-2 text-xs font-medium text-[var(--color-ink-500)]">関係する部署</p>
                   <div className="flex flex-wrap gap-2">
                     {department.relatedDepartmentIds.map((id) => {
@@ -196,6 +240,7 @@ function DepartmentPanel({
                     })}
                   </div>
                 </div>
+                )}
               </div>
 
               <div>
@@ -203,16 +248,32 @@ function DepartmentPanel({
                   <p className="mb-3 text-xs font-medium text-[var(--color-ink-500)]">募集職種</p>
                   {relatedJobs.length > 0 ? (
                     <ul className="space-y-2">
-                      {relatedJobs.map((j) => (
-                        <li key={j.slug}>
-                          <Link
-                            href={`/recruit/${j.slug}`}
-                            className="text-sm text-[var(--color-accent-600)] hover:underline"
-                          >
-                            {j.title} →
-                          </Link>
-                        </li>
-                      ))}
+                      {/* 経験者／未経験者で条件が分かれる職種は区分ごとに行を分け、
+                          その区分のタブを開いた状態で募集要項へ遷移する。
+                          募集状況はリンク先で分かるため、ここには表示しない。 */}
+                      {relatedJobs.flatMap((j) =>
+                        j.variants && j.variants.length > 1
+                          ? j.variants.map((v) => (
+                              <li key={`${j.slug}-${v.id}`}>
+                                <Link
+                                  href={`/recruit/${j.slug}?variant=${v.id}`}
+                                  className="text-sm text-[var(--color-accent-600)] hover:underline"
+                                >
+                                  {`${j.title}（${v.label}） →`}
+                                </Link>
+                              </li>
+                            ))
+                          : [
+                              <li key={j.slug}>
+                                <Link
+                                  href={`/recruit/${j.slug}`}
+                                  className="text-sm text-[var(--color-accent-600)] hover:underline"
+                                >
+                                  {`${j.title} →`}
+                                </Link>
+                              </li>,
+                            ],
+                      )}
                     </ul>
                   ) : (
                     <p className="text-sm text-[var(--color-ink-500)]">現在募集はありません。</p>

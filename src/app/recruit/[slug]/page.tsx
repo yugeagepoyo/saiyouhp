@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/ui/Container";
@@ -117,7 +118,10 @@ export default async function JobDetailPage(props: PageProps<"/recruit/[slug]">)
         </h1>
 
         <div className="mt-10 space-y-6 md:mt-14 md:space-y-8">
-          <JobRequirementsSections job={job} />
+          {/* 区分指定（?variant=）を読むため Suspense で包む。 */}
+          <Suspense fallback={null}>
+            <JobRequirementsSections job={job} />
+          </Suspense>
 
           {job.workDetails && (
             <Panel id="work-details">

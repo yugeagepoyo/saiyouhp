@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { EASE_STANDARD } from "@/lib/motion";
@@ -97,7 +98,12 @@ function SalaryRows({ variant, commonNotes }: { variant: JobVariant; commonNotes
 export function JobRequirementsSections({ job }: { job: Job }) {
   const variants = job.variants ?? [];
   const hasVariants = variants.length > 0;
-  const [activeId, setActiveId] = useState(variants[0]?.id ?? "");
+  // 「営業職（未経験）」のように区分を指定して開かれた場合は、その区分のタブを最初から選ぶ。
+  const requestedVariant = useSearchParams().get("variant");
+  const initialId = variants.some((v) => v.id === requestedVariant)
+    ? (requestedVariant as string)
+    : (variants[0]?.id ?? "");
+  const [activeId, setActiveId] = useState(initialId);
   const active = variants.find((v) => v.id === activeId) ?? variants[0];
   const reduceMotion = useReducedMotion() ?? false;
   const req = job.requirements;

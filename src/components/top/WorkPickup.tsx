@@ -28,7 +28,7 @@ export function WorkPickup() {
         <SectionHeading
           eyebrow="Work"
           title="仕事を知る"
-          description="それぞれの職種で、どのような仕事に携わり、どのように活躍しているのかをご紹介します。"
+          description="それぞれの職種でどのような仕事に携わり、どのように活躍しているのかをご紹介します。"
         />
 
         <div role="tablist" className="mt-10 flex gap-2 border-b border-[var(--color-paper-200)]">

@@ -72,9 +72,12 @@ export function RecruitTabs({ jobs }: { jobs: Job[] }) {
                     <p className="font-serif-jp mt-6 text-2xl font-bold text-[var(--color-ink-900)] md:text-3xl">
                       {job.title}
                     </p>
-                    <p className="jp-pretty mt-5 text-sm leading-relaxed text-[var(--color-ink-700)]">
-                      {job.summary}
-                    </p>
+                    {/* 募集状況はリンク先の募集要項で示すため、一覧には出さない。 */}
+                    {job.summary && (
+                      <p className="jp-pretty mt-5 text-sm leading-relaxed text-[var(--color-ink-700)]">
+                        {job.summary}
+                      </p>
+                    )}
                     <div className="mt-10 flex items-end justify-between gap-4">
                       <span className="text-sm text-[var(--color-ink-700)]">募集要項を見る</span>
                       <span

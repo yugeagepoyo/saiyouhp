@@ -66,9 +66,12 @@ export function WorkJobsExplorer({ jobs }: { jobs: Job[] }) {
                       className="group flex flex-col gap-3 rounded-2xl border border-[var(--color-paper-200)] p-6 transition-colors hover:border-[var(--color-accent-500)]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="rounded-full bg-[var(--color-paper-100)] px-3 py-1 text-xs text-[var(--color-ink-700)]">
-                          {job.employmentType}
-                        </span>
+                        {/* 雇用形態が未登録の職種は、空のタグを出さない。 */}
+                        {job.employmentType && (
+                          <span className="rounded-full bg-[var(--color-paper-100)] px-3 py-1 text-xs text-[var(--color-ink-700)]">
+                            {job.employmentType}
+                          </span>
+                        )}
                         {(job.isSample || job.isProvisional) && (
                           <span className="rounded-full bg-[var(--color-accent-500)]/15 px-2 py-0.5 text-[10px] text-[var(--color-accent-600)]">
                             {job.isSample ? "サンプル" : "仮"}
